@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0a0a0c" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<title>Coach Signal — Sideline Telemetry</title>
+<title>KINETIQ™ — Sideline Telemetry</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --ground: #0a0a0c;
@@ -51,7 +51,6 @@
     flex-direction: column;
   }
 
-  /* ─── SHARED TOP BAR ─────────────────────────────────────── */
   .topbar {
     display: flex;
     align-items: center;
@@ -65,31 +64,50 @@
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .brand-square {
-    width: 28px;
-    height: 28px;
-    background: var(--btn-fill);
-    border: 1px solid var(--hairline);
-    display: grid;
-    place-items: center;
+  .brand-k-mark {
+    width: 34px;
+    height: 22px;
+    flex: none;
   }
 
-  .brand-square::after {
-    content: "";
-    width: 8px;
-    height: 8px;
-    background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
-  }
-
-  .brand-name {
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+  .brand-wordmark {
+    font-family: "Host Grotesk", sans-serif;
+    font-style: italic;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     color: var(--text-primary);
+    display: inline-flex;
+    align-items: flex-start;
+    line-height: 1;
+  }
+
+  .brand-tm {
+    font-style: normal;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-left: 2px;
+    margin-top: -1px;
+    color: var(--text-muted);
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--hairline);
+    margin: 0 2px;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
   }
 
   .conn-badge {
@@ -121,7 +139,6 @@
     box-shadow: 0 0 10px var(--live);
   }
 
-  /* ─── VIEW 1: WELCOME BACK COACH ─────────────────────────── */
   #welcomeView {
     flex: 1;
     display: flex;
@@ -159,16 +176,28 @@
     width: 100%;
   }
 
-  .eyebrow {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    margin-bottom: 18px;
-    padding-left: 10px;
+  .hero-logo-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
     border-left: 2px solid var(--accent);
+    margin-bottom: 22px;
+  }
+
+  .hero-logo-lockup svg {
+    width: 36px;
+    height: 22px;
+  }
+
+  .hero-logo-text {
+    font-style: italic;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-primary);
   }
 
   .hero-title {
@@ -282,7 +311,6 @@
     margin-top: 4px;
   }
 
-  /* ─── VIEW 2: LIVE CONSOLE ───────────────────────────────── */
   #consoleView {
     display: none;
     flex: 1;
@@ -370,7 +398,6 @@
     cursor: pointer;
   }
 
-  /* Last Sent Signal Card */
   .last-card {
     display: flex;
     align-items: center;
@@ -432,7 +459,6 @@
     font-weight: 600;
   }
 
-  /* Central Voice Trigger */
   .voice-stage {
     position: relative;
     flex: 1;
@@ -446,6 +472,11 @@
     gap: 14px;
     padding: 20px 16px;
     overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .voice-stage.listening {
+    border-color: rgba(200, 48, 58, 0.55);
   }
 
   .voice-glow {
@@ -458,13 +489,13 @@
   }
 
   .voice-stage.listening .voice-glow {
-    background: radial-gradient(circle, rgba(200, 48, 58, 0.38) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(200, 48, 58, 0.42) 0%, transparent 70%);
     animation: glowPulse 1.4s ease-in-out infinite;
   }
 
   @keyframes glowPulse {
     0%, 100% { transform: scale(0.95); }
-    50% { transform: scale(1.22); }
+    50% { transform: scale(1.25); }
   }
 
   .mic-trigger {
@@ -492,7 +523,7 @@
 
   .voice-stage.listening .mic-trigger {
     border-color: var(--accent);
-    background: #1d1215;
+    background: #241014;
     color: #fcfcfd;
   }
 
@@ -522,6 +553,11 @@
   .voice-stage.listening .voice-dot {
     background: var(--accent);
     box-shadow: 0 0 10px var(--accent);
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0.25; }
   }
 
   .transcript-line {
@@ -539,7 +575,6 @@
     font-size: 13px;
   }
 
-  /* Tactical Command Grid */
   .cmd-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -643,12 +678,14 @@
 <body>
 
 <div class="shell">
-  <!-- ─── VIEW 1: WELCOME BACK COACH ───────────────────────── -->
   <div id="welcomeView">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-square"></div>
-        <span class="brand-name">Coach Signal</span>
+        <svg class="brand-k-mark" viewBox="0 0 100 64" fill="none">
+          <polygon points="56,12 82,12 42,48 16,48" fill="#FAF8F9"/>
+          <polygon points="65,31 77,31 96,53 41,53" fill="#FAF8F9"/>
+        </svg>
+        <span class="brand-wordmark">KINETIQ<span class="brand-tm">TM</span></span>
       </div>
       <div class="conn-badge" id="connWelcome">
         <span class="conn-dot"></span>
@@ -659,7 +696,13 @@
     <section class="hero-stage">
       <div class="hero-glow"></div>
       <div class="hero-content">
-        <div class="eyebrow">Sideline Haptic Telemetry</div>
+        <div class="hero-logo-lockup">
+          <svg viewBox="0 0 100 64" fill="none">
+            <polygon points="56,12 82,12 42,48 16,48" fill="#FAF8F9"/>
+            <polygon points="65,31 77,31 96,53 41,53" fill="#FAF8F9"/>
+          </svg>
+          <span class="hero-logo-text">KINETIQ™ TELEMETRY</span>
+        </div>
         <h1 class="hero-title">Welcome back,<br>Coach.</h1>
         <p class="hero-sub">
           Real-time tactile and visual sideline signalling for deaf and hard-of-hearing athletes. Select match discipline and enter the console.
@@ -695,12 +738,16 @@
     </div>
   </div>
 
-  <!-- ─── VIEW 2: LIVE WORKING CONSOLE ─────────────────────── -->
   <div id="consoleView">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-square"></div>
-        <span class="brand-name" id="activeSportLabel">FOOTBALL</span>
+        <svg class="brand-k-mark" viewBox="0 0 100 64" fill="none">
+          <polygon points="56,12 82,12 42,48 16,48" fill="#FAF8F9"/>
+          <polygon points="65,31 77,31 96,53 41,53" fill="#FAF8F9"/>
+        </svg>
+        <span class="brand-wordmark">KINETIQ</span>
+        <span class="brand-divider"></span>
+        <span class="brand-sub" id="activeSportLabel">FOOTBALL</span>
       </div>
       <div class="conn-badge" id="connConsole">
         <span class="conn-dot"></span>
@@ -743,7 +790,7 @@
       </button>
       <div class="voice-status">
         <span class="voice-dot"></span>
-        <span id="micStatusText">Tap to speak</span>
+        <span id="micStatusText">Tap once for continuous voice</span>
       </div>
       <div class="transcript-line" id="transcript"></div>
     </section>
@@ -773,7 +820,6 @@
   const db = getDatabase(app);
   const latestRef = ref(db, "commands/latest");
 
-  // ─── Sharp Telemetry Icons ───────────────────────────────────
   const ICONS = {
     TEMPO:   '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
     DEFENSE: '<path d="M6 7l6 6 6-6M4 17h16"/>',
@@ -786,7 +832,6 @@
     CUSTOM:  '<path d="M4 12h4l3-7 4 14 3-7h4"/>'
   };
 
-  // ─── Internal Semantic Lexicon (Silent Category Mapping) ─────
   const COMMANDS = {
     TEMPO: {
       label: "TEMPO UP",
@@ -852,7 +897,6 @@
     }
   };
 
-  // Ordered priority so specific phrases match before generic ones
   const MATCH_PRIORITY = ["TEMPO", "DEFENSE", "FOUL", "PENALTY", "TIMEOUT", "SUB", "FOCUS", "END"];
 
   const SPORT_PRESETS = {
@@ -901,7 +945,6 @@
   const svg = (code, stroke = "currentColor") =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="square">${ICONS[code] || ICONS.CUSTOM}</svg>`;
 
-  // ─── Navigation (Welcome <-> Console) ──────────────────────
   const welcomeView = $("welcomeView");
   const consoleView = $("consoleView");
 
@@ -922,11 +965,11 @@
   });
 
   $("backToWelcomeBtn").addEventListener("click", () => {
+    stopContinuousListening();
     consoleView.style.display = "none";
     welcomeView.style.display = "flex";
   });
 
-  // ─── Tactical Grid ───────────────────────────────────────────
   const grid = $("grid");
   function renderGrid(sportKey) {
     grid.innerHTML = "";
@@ -957,7 +1000,6 @@
     });
   }
 
-  // ─── Match Clock ─────────────────────────────────────────────
   let elapsed = 0, timerId = null;
   const clockVal = $("clockVal"), clockToggle = $("clockToggle");
   const fmtClock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -984,7 +1026,6 @@
     clockToggle.textContent = "START";
   });
 
-  // ─── Firebase Connection State ───────────────────────────────
   onValue(ref(db, ".info/connected"), (snap) => {
     const online = snap.val() === true;
     const statusText = online ? "WATCH LIVE" : "OFFLINE";
@@ -996,7 +1037,6 @@
     $("connConsoleText").textContent = statusText;
   });
 
-  // ─── Dispatch Command ────────────────────────────────────────
   const lastCard = $("lastCard"), lastChip = $("lastChip"), lastValue = $("lastValue"), lastMeta = $("lastMeta");
 
   async function sendCommand(code, label) {
@@ -1028,7 +1068,6 @@
     lastMeta.innerHTML = `<span class="latency">${status}</span>${stamp}`;
   }
 
-  // ─── Bilingual Semantic Voice Recognition ────────────────────
   const normalize = (s) =>
     s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ").trim();
 
@@ -1047,8 +1086,35 @@
   const voiceLangBtn = $("voiceLangBtn");
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  let recognition = null, listening = false, handled = false;
-  let speechLocale = "el-GR"; // el-GR recognizes Greek + English loanwords; toggle switches to en-US
+  let recognition = null;
+  let keepListening = false;
+  let isRecognizing = false;
+  let handledResultIndex = -1;
+  let lastCode = null;
+  let lastCodeTime = 0;
+  let restartTimer = null;
+  let clearTranscriptTimer = null;
+  let speechLocale = "el-GR";
+
+  function stopContinuousListening() {
+    keepListening = false;
+    clearTimeout(restartTimer);
+    voiceStage.classList.remove("listening");
+    micStatusText.textContent = "Tap once for continuous voice";
+    if (recognition && isRecognizing) {
+      try { recognition.stop(); } catch (_) {}
+    }
+  }
+
+  function startContinuousListening() {
+    keepListening = true;
+    voiceStage.classList.add("listening");
+    micStatusText.textContent = "Continuous listening — Tap to stop";
+    transcriptEl.classList.remove("err");
+    if (recognition && !isRecognizing) {
+      try { recognition.start(); } catch (_) {}
+    }
+  }
 
   if (!SR) {
     micStatusText.textContent = "Voice unavailable";
@@ -1059,69 +1125,105 @@
   } else {
     recognition = new SR();
     recognition.lang = speechLocale;
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
     voiceLangBtn.addEventListener("click", () => {
-      if (listening) recognition.stop();
       speechLocale = speechLocale === "el-GR" ? "en-US" : "el-GR";
       recognition.lang = speechLocale;
       voiceLangBtn.textContent = speechLocale === "el-GR" ? "MIC: EL+EN" : "MIC: EN";
+      if (keepListening && isRecognizing) {
+        try { recognition.stop(); } catch (_) {}
+      }
     });
 
     recognition.onstart = () => {
-      listening = true;
-      handled = false;
-      voiceStage.classList.add("listening");
-      micStatusText.textContent = "Listening…";
-      transcriptEl.classList.remove("err");
-      transcriptEl.textContent = "";
+      isRecognizing = true;
+      handledResultIndex = -1;
+      if (keepListening) {
+        voiceStage.classList.add("listening");
+        micStatusText.textContent = "Continuous listening — Tap to stop";
+        transcriptEl.classList.remove("err");
+      }
     };
 
     recognition.onresult = (e) => {
-      let interim = "", final = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        (r.isFinal ? (final += r[0].transcript) : (interim += r[0].transcript));
-      }
-      const heard = (final || interim).trim();
-      transcriptEl.textContent = heard ? `“${heard}”` : "";
+        if (i <= handledResultIndex) continue;
 
-      const code = matchCommand(heard);
-      if (code && !handled) {
-        handled = true;
-        sendCommand(code, COMMANDS[code].label);
-        recognition.stop();
-        return;
-      }
-      if (final && !handled) {
-        handled = true;
-        const text = final.trim();
-        if (text) sendCommand("CUSTOM", text.slice(0, CUSTOM_MAX).toUpperCase());
+        const res = e.results[i];
+        const heard = res[0].transcript.trim();
+        if (!heard) continue;
+
+        transcriptEl.textContent = `“${heard}”`;
+
+        const code = matchCommand(heard);
+        const now = Date.now();
+
+        if (code) {
+          handledResultIndex = i;
+          if (code !== lastCode || now - lastCodeTime > 1200) {
+            lastCode = code;
+            lastCodeTime = now;
+            sendCommand(code, COMMANDS[code].label);
+          }
+          clearTimeout(clearTranscriptTimer);
+          clearTranscriptTimer = setTimeout(() => {
+            if (keepListening) transcriptEl.textContent = "";
+          }, 1600);
+          continue;
+        }
+
+        if (res.isFinal) {
+          handledResultIndex = i;
+          lastCode = "CUSTOM";
+          lastCodeTime = now;
+          sendCommand("CUSTOM", heard.slice(0, CUSTOM_MAX).toUpperCase());
+          clearTimeout(clearTranscriptTimer);
+          clearTranscriptTimer = setTimeout(() => {
+            if (keepListening) transcriptEl.textContent = "";
+          }, 1600);
+        }
       }
     };
 
     recognition.onerror = (e) => {
       if (e.error === "no-speech" || e.error === "aborted") return;
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        stopContinuousListening();
+        transcriptEl.classList.add("err");
+        transcriptEl.textContent = "Microphone permission denied (HTTPS required).";
+        return;
+      }
       transcriptEl.classList.add("err");
-      transcriptEl.textContent =
-        e.error === "not-allowed" ? "Microphone permission denied (HTTPS required)." : "Voice error: " + e.error;
+      transcriptEl.textContent = "Voice error: " + e.error;
     };
 
     recognition.onend = () => {
-      listening = false;
-      voiceStage.classList.remove("listening");
-      micStatusText.textContent = "Tap to speak";
+      isRecognizing = false;
+      if (keepListening) {
+        clearTimeout(restartTimer);
+        restartTimer = setTimeout(() => {
+          if (keepListening && !isRecognizing) {
+            try { recognition.start(); } catch (_) {}
+          }
+        }, 160);
+      } else {
+        voiceStage.classList.remove("listening");
+        micStatusText.textContent = "Tap once for continuous voice";
+      }
     };
 
     micBtn.addEventListener("click", () => {
-      if (listening) { recognition.stop(); return; }
-      try { recognition.start(); } catch (_) {}
+      if (keepListening) {
+        stopContinuousListening();
+      } else {
+        startContinuousListening();
+      }
     });
   }
 
-  // ─── Toast & Wake Lock ───────────────────────────────────────
   let toastTimer;
   function toast(msg) {
     const t = $("toast");
