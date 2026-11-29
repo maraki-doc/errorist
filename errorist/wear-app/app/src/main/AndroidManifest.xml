@@ -10,7 +10,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="Coach Signal"
+        android:label="KINETIQ"
         android:icon="@android:drawable/ic_dialog_info"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault">
