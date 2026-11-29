@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Coach Signal — Sideline Telemetry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #0a0a0c;
+    --surface: #121315;
+    --btn-fill: #16161a;
+    --hairline: #222325;
+    --text-primary: #faf8f9;
+    --text-secondary: #e5e5e4;
+    --text-muted: #9e9e9d;
+    --accent: #c8303a;
+    --accent-glow: rgba(200, 48, 58, 0.22);
+    --live: #16a34a;
+  }
+
+  * {
+    box-sizing: border-box;
+    border-radius: 0px !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background-color: var(--ground);
+    color: var(--text-primary);
+    font-family: "Host Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior: none;
+  }
+
+  .shell {
+    min-height: 100dvh;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: calc(20px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── SHARED TOP BAR ─────────────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-square {
+    width: 28px;
+    height: 28px;
+    background: var(--btn-fill);
+    border: 1px solid var(--hairline);
+    display: grid;
+    place-items: center;
+  }
+
+  .brand-square::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .conn-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--btn-fill);
+    border: 1px solid var(--hairline);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .conn-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+  }
+
+  .conn-badge.online {
+    color: var(--text-primary);
+  }
+
+  .conn-badge.online .conn-dot {
+    background: var(--live);
+    box-shadow: 0 0 10px var(--live);
+  }
+
+  /* ─── VIEW 1: WELCOME BACK COACH ─────────────────────────── */
+  #welcomeView {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .hero-stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px 0;
+    max-width: 760px;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: 50%;
+    left: 18%;
+    transform: translate(-50%, -50%);
+    width: 360px;
+    height: 360px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, rgba(200, 48, 58, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    padding-left: 10px;
+    border-left: 2px solid var(--accent);
+  }
+
+  .hero-title {
+    font-family: "Host Grotesk", sans-serif;
+    font-size: clamp(46px, 7.5vw, 74px);
+    font-weight: 500;
+    line-height: 1.03;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    margin: 0 0 20px 0;
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin: 0 0 36px 0;
+  }
+
+  .sport-picker-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .sport-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .sport-opt {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 12px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .sport-opt.active {
+    background: var(--btn-fill);
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  .enter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-width: 280px;
+    background: var(--btn-fill);
+    border: 1px solid var(--hairline);
+    color: #fcfcfd;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 18px 24px;
+    cursor: pointer;
+    box-shadow: 0 0 36px rgba(200, 48, 58, 0.16);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+  }
+
+  .enter-btn:hover, .enter-btn:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 44px rgba(200, 48, 58, 0.32);
+    outline: none;
+  }
+
+  .enter-btn:active {
+    transform: translateY(1px);
+  }
+
+  .specs-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+  }
+
+  .spec-cell {
+    padding: 16px 18px;
+    border-right: 1px solid var(--hairline);
+  }
+
+  .spec-cell:last-child {
+    border-right: none;
+  }
+
+  .spec-num {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spec-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ─── VIEW 2: LIVE CONSOLE ───────────────────────────────── */
+  #consoleView {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    animation: fadeIn 0.24s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .console-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .back-btn {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 9px 12px;
+    cursor: pointer;
+  }
+
+  .back-btn:hover {
+    border-color: var(--text-muted);
+  }
+
+  .right-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lang-toggle {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 9px 10px;
+    cursor: pointer;
+  }
+
+  .clock-bar {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+  }
+
+  .clock-readout {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .clock-act {
+    background: var(--btn-fill);
+    border: none;
+    border-left: 1px solid var(--hairline);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 9px 10px;
+    cursor: pointer;
+  }
+
+  /* Last Sent Signal Card */
+  .last-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    transition: border-color 0.2s;
+  }
+
+  .last-icon-box {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    background: var(--btn-fill);
+    border: 1px solid var(--hairline);
+    display: grid;
+    place-items: center;
+  }
+
+  .last-icon-box svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .last-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .last-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .last-val {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  .last-telemetry {
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .last-telemetry .latency {
+    display: block;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* Central Voice Trigger */
+  .voice-stage {
+    position: relative;
+    flex: 1;
+    min-height: 205px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px 16px;
+    overflow: hidden;
+  }
+
+  .voice-glow {
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(200, 48, 58, 0.14) 0%, transparent 70%);
+    pointer-events: none;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+
+  .voice-stage.listening .voice-glow {
+    background: radial-gradient(circle, rgba(200, 48, 58, 0.38) 0%, transparent 70%);
+    animation: glowPulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { transform: scale(0.95); }
+    50% { transform: scale(1.22); }
+  }
+
+  .mic-trigger {
+    position: relative;
+    z-index: 1;
+    width: 112px;
+    height: 112px;
+    background: var(--btn-fill);
+    border: 1px solid var(--hairline);
+    color: var(--text-primary);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+
+  .mic-trigger:active {
+    transform: scale(0.96);
+  }
+
+  .mic-trigger svg {
+    width: 38px;
+    height: 38px;
+  }
+
+  .voice-stage.listening .mic-trigger {
+    border-color: var(--accent);
+    background: #1d1215;
+    color: #fcfcfd;
+  }
+
+  .voice-status {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .voice-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--text-muted);
+  }
+
+  .voice-stage.listening .voice-status {
+    color: var(--text-primary);
+  }
+
+  .voice-stage.listening .voice-dot {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .transcript-line {
+    position: relative;
+    z-index: 1;
+    min-height: 22px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    text-align: center;
+    max-width: 92%;
+  }
+
+  .transcript-line.err {
+    color: #f87171;
+    font-size: 13px;
+  }
+
+  /* Tactical Command Grid */
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .cmd-tile {
+    position: relative;
+    height: 72px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    color: var(--text-primary);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.08s;
+  }
+
+  .cmd-tile:active {
+    transform: scale(0.98);
+    border-color: var(--c);
+  }
+
+  .cmd-tile.sent {
+    animation: tileFlash 0.45s ease-out;
+  }
+
+  @keyframes tileFlash {
+    0% { background: var(--c); }
+    100% { background: var(--surface); }
+  }
+
+  .cmd-swatch {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    background: var(--c);
+    color: var(--fg, #ffffff);
+    display: grid;
+    place-items: center;
+  }
+
+  .cmd-swatch svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cmd-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .cmd-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cmd-haptic {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(120px);
+    background: var(--accent);
+    color: #fcfcfd;
+    padding: 12px 18px;
+    font-weight: 600;
+    font-size: 13px;
+    transition: transform 0.25s;
+    z-index: 20;
+    max-width: 90%;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 520px) {
+    .shell { padding: calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom)); }
+    .hero-stage { padding: 28px 0; }
+    .enter-btn { width: 100%; }
+    .spec-cell { padding: 12px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ─── VIEW 1: WELCOME BACK COACH ───────────────────────── -->
+  <div id="welcomeView">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-square"></div>
+        <span class="brand-name">Coach Signal</span>
+      </div>
+      <div class="conn-badge" id="connWelcome">
+        <span class="conn-dot"></span>
+        <span id="connWelcomeText">OFFLINE</span>
+      </div>
+    </header>
+
+    <section class="hero-stage">
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <div class="eyebrow">Sideline Haptic Telemetry</div>
+        <h1 class="hero-title">Welcome back,<br>Coach.</h1>
+        <p class="hero-sub">
+          Real-time tactile and visual sideline signalling for deaf and hard-of-hearing athletes. Select match discipline and enter the console.
+        </p>
+
+        <div class="sport-picker-label">Match Discipline</div>
+        <div class="sport-row" id="sportRow">
+          <button class="sport-opt active" data-sport="football">FOOTBALL</button>
+          <button class="sport-opt" data-sport="basketball">BASKETBALL</button>
+          <button class="sport-opt" data-sport="general">UNIVERSAL</button>
+        </div>
+
+        <button class="enter-btn" id="enterConsoleBtn">
+          <span>ENTER SIDELINE CONSOLE</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="specs-strip">
+      <div class="spec-cell">
+        <div class="spec-num">&lt; 80ms</div>
+        <div class="spec-desc">Watch Latency</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-num">EL / EN</div>
+        <div class="spec-desc">Bilingual Voice</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-num">8 Cues</div>
+        <div class="spec-desc">Haptic Profiles</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── VIEW 2: LIVE WORKING CONSOLE ─────────────────────── -->
+  <div id="consoleView">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-square"></div>
+        <span class="brand-name" id="activeSportLabel">FOOTBALL</span>
+      </div>
+      <div class="conn-badge" id="connConsole">
+        <span class="conn-dot"></span>
+        <span id="connConsoleText">OFFLINE</span>
+      </div>
+    </header>
+
+    <div class="console-controls">
+      <button class="back-btn" id="backToWelcomeBtn">← SPORT</button>
+      <div class="right-controls">
+        <button class="lang-toggle" id="voiceLangBtn" title="Switch Speech Recognition Locale">MIC: EL+EN</button>
+        <div class="clock-bar">
+          <span class="clock-readout" id="clockVal">00:00</span>
+          <button class="clock-act" id="clockToggle">START</button>
+          <button class="clock-act" id="clockReset">↺</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="last-card" id="lastCard">
+      <div class="last-icon-box" id="lastChip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9e9e9d" stroke-width="2" stroke-linecap="square"><path d="M5 12h14"/></svg>
+      </div>
+      <div class="last-info">
+        <div class="last-kicker">Last Signal Dispatched</div>
+        <div class="last-val" id="lastValue">—</div>
+      </div>
+      <div class="last-telemetry" id="lastMeta"></div>
+    </div>
+
+    <section class="voice-stage" id="voiceStage">
+      <div class="voice-glow"></div>
+      <button class="mic-trigger" id="micBtn" aria-label="Microphone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+          <rect x="9" y="2" width="6" height="12"/>
+          <path d="M5 10a7 7 0 0 0 14 0"/>
+          <path d="M12 17v5"/>
+          <path d="M8 22h8"/>
+        </svg>
+      </button>
+      <div class="voice-status">
+        <span class="voice-dot"></span>
+        <span id="micStatusText">Tap to speak</span>
+      </div>
+      <div class="transcript-line" id="transcript"></div>
+    </section>
+
+    <section class="cmd-grid" id="grid"></section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB2qzuvVzmgLsFwaiZ5Ph4A_p8v3zTeMqc",
+    authDomain: "errorist-201c2.firebaseapp.com",
+    databaseURL: "https://errorist-201c2-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "errorist-201c2",
+    storageBucket: "errorist-201c2.firebasestorage.app",
+    messagingSenderId: "1088583451661",
+    appId: "1:1088583451661:web:1f83046649a4ee6b360144",
+    measurementId: "G-4N9DJ9PNHK"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const latestRef = ref(db, "commands/latest");
+
+  // ─── Sharp Telemetry Icons ───────────────────────────────────
+  const ICONS = {
+    TEMPO:   '<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',
+    DEFENSE: '<path d="M6 7l6 6 6-6M4 17h16"/>',
+    FOUL:    '<path d="M6 6l12 12M18 6L6 18"/>',
+    PENALTY: '<path d="M12 4v10"/><rect x="11" y="18" width="2" height="2" fill="currentColor"/>',
+    TIMEOUT: '<rect x="5" y="4" width="14" height="16"/><path d="M12 8v5l3 2"/>',
+    SUB:     '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+    FOCUS:   '<rect x="10" y="10" width="4" height="4"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>',
+    END:     '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+    CUSTOM:  '<path d="M4 12h4l3-7 4 14 3-7h4"/>'
+  };
+
+  // ─── Internal Semantic Lexicon (Silent Category Mapping) ─────
+  const COMMANDS = {
+    TEMPO: {
+      label: "TEMPO UP",
+      color: "#10B981",
+      fg: "#04140D",
+      keywords: [
+        "παμε παμε", "παμε", "τρεξτε", "τρεξε", "ανεβα", "ανεβειτε",
+        "γρηγορα", "ρυθμο", "ρυθμος", "αντεπιθεση", "μπροστα", "φυγαμε",
+        "push", "go go", "faster", "tempo", "sprint", "counter", "attack", "run"
+      ]
+    },
+    DEFENSE: {
+      label: "DEFENSE",
+      color: "#2563EB",
+      fg: "#FFFFFF",
+      keywords: [
+        "παμε πισω", "πισω", "αμυνα", "γυριστε", "γυρνα", "κλειστε",
+        "κρατηστε", "καλυψη", "χαμηλα", "ζωνη",
+        "defense", "defend", "drop back", "get back", "back", "hold", "cover", "compact"
+      ]
+    },
+    FOUL: {
+      label: "FOUL",
+      color: "#E11D48",
+      fg: "#FFFFFF",
+      keywords: ["φαουλ", "στοπ", "διακοπη", "σταματηστε", "foul", "stop", "halt", "whistle"]
+    },
+    PENALTY: {
+      label: "PENALTY",
+      color: "#EA580C",
+      fg: "#FFFFFF",
+      keywords: ["πεναλτι", "βαρ", "κορνερ", "penalty", "var", "corner", "free kick"]
+    },
+    TIMEOUT: {
+      label: "TIMEOUT",
+      color: "#EA580C",
+      fg: "#FFFFFF",
+      keywords: ["ταιμ αουτ", "ταιμ", "timeout", "time out", "time"]
+    },
+    SUB: {
+      label: "SUBSTITUTION",
+      color: "#0284C7",
+      fg: "#FFFFFF",
+      keywords: ["αλλαγη", "αλλαγες", "εξω", "μεσα", "sub", "substitution", "switch", "rotate", "change"]
+    },
+    FOCUS: {
+      label: "PRESS / FOCUS",
+      color: "#EAB308",
+      fg: "#0a0a0c",
+      keywords: ["προσοχη", "συγκεντρωση", "πρεσινγκ", "μαρκαρε", "focus", "press", "pressing", "alert", "mark"]
+    },
+    END: {
+      label: "END / FINAL",
+      color: "#16A34A",
+      fg: "#FFFFFF",
+      keywords: ["τελος", "ληξη", "ημιχρονο", "end", "finish", "half time", "full time", "over"]
+    },
+    CUSTOM: {
+      label: "",
+      color: "#27272A",
+      fg: "#FFFFFF",
+      keywords: []
+    }
+  };
+
+  // Ordered priority so specific phrases match before generic ones
+  const MATCH_PRIORITY = ["TEMPO", "DEFENSE", "FOUL", "PENALTY", "TIMEOUT", "SUB", "FOCUS", "END"];
+
+  const SPORT_PRESETS = {
+    football: {
+      title: "FOOTBALL",
+      buttons: [
+        { code: "TEMPO",   label: "TEMPO UP",     sub: "3x Accel Pulse" },
+        { code: "DEFENSE", label: "DEFENSE",      sub: "2x Heavy Hold" },
+        { code: "FOUL",    label: "FOUL / STOP",  sub: "3x Sharp Burst" },
+        { code: "PENALTY", label: "PENALTY / VAR",sub: "2x + 1x Long" },
+        { code: "SUB",     label: "SUBSTITUTION", sub: "2x Rhythmic" },
+        { code: "FOCUS",   label: "HIGH PRESS",   sub: "1x Crisp Tap" },
+        { code: "END",     label: "HALF / END",   sub: "1.4s Sustained" }
+      ]
+    },
+    basketball: {
+      title: "BASKETBALL",
+      buttons: [
+        { code: "TEMPO",   label: "FAST BREAK",   sub: "3x Accel Pulse" },
+        { code: "DEFENSE", label: "GET BACK",     sub: "2x Heavy Hold" },
+        { code: "FOUL",    label: "FOUL",         sub: "3x Sharp Burst" },
+        { code: "TIMEOUT", label: "TIMEOUT",      sub: "2x + 1x Long" },
+        { code: "SUB",     label: "ROTATION",     sub: "2x Rhythmic" },
+        { code: "FOCUS",   label: "LOCK IN",      sub: "1x Crisp Tap" },
+        { code: "END",     label: "END QUARTER",  sub: "1.4s Sustained" }
+      ]
+    },
+    general: {
+      title: "UNIVERSAL",
+      buttons: [
+        { code: "TEMPO",   label: "TEMPO UP",     sub: "3x Accel Pulse" },
+        { code: "DEFENSE", label: "FALL BACK",    sub: "2x Heavy Hold" },
+        { code: "FOUL",    label: "STOP / FOUL",  sub: "3x Sharp Burst" },
+        { code: "PENALTY", label: "CRITICAL",     sub: "2x + 1x Long" },
+        { code: "SUB",     label: "SWITCH",       sub: "2x Rhythmic" },
+        { code: "FOCUS",   label: "FOCUS",        sub: "1x Crisp Tap" },
+        { code: "END",     label: "END",          sub: "1.4s Sustained" }
+      ]
+    }
+  };
+
+  const CUSTOM_MAX = 24;
+  let currentSport = "football";
+
+  const $ = (id) => document.getElementById(id);
+  const svg = (code, stroke = "currentColor") =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="square">${ICONS[code] || ICONS.CUSTOM}</svg>`;
+
+  // ─── Navigation (Welcome <-> Console) ──────────────────────
+  const welcomeView = $("welcomeView");
+  const consoleView = $("consoleView");
+
+  document.querySelectorAll(".sport-opt").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".sport-opt").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentSport = btn.dataset.sport;
+    });
+  });
+
+  $("enterConsoleBtn").addEventListener("click", () => {
+    renderGrid(currentSport);
+    $("activeSportLabel").textContent = SPORT_PRESETS[currentSport].title;
+    welcomeView.style.display = "none";
+    consoleView.style.display = "flex";
+    keepAwake();
+  });
+
+  $("backToWelcomeBtn").addEventListener("click", () => {
+    consoleView.style.display = "none";
+    welcomeView.style.display = "flex";
+  });
+
+  // ─── Tactical Grid ───────────────────────────────────────────
+  const grid = $("grid");
+  function renderGrid(sportKey) {
+    grid.innerHTML = "";
+    const list = SPORT_PRESETS[sportKey].buttons;
+    list.forEach((item, idx) => {
+      const cfg = COMMANDS[item.code];
+      const b = document.createElement("button");
+      b.className = "cmd-tile";
+      if (idx === list.length - 1 && list.length % 2 === 1) {
+        b.style.gridColumn = "span 2";
+      }
+      b.style.setProperty("--c", cfg.color);
+      b.style.setProperty("--fg", cfg.fg);
+      b.innerHTML = `
+        <span class="cmd-swatch">${svg(item.code)}</span>
+        <span class="cmd-meta">
+          <span class="cmd-name">${item.label}</span>
+          <span class="cmd-haptic">${item.sub}</span>
+        </span>
+      `;
+      b.addEventListener("click", () => {
+        b.classList.remove("sent");
+        void b.offsetWidth;
+        b.classList.add("sent");
+        sendCommand(item.code, item.label);
+      });
+      grid.appendChild(b);
+    });
+  }
+
+  // ─── Match Clock ─────────────────────────────────────────────
+  let elapsed = 0, timerId = null;
+  const clockVal = $("clockVal"), clockToggle = $("clockToggle");
+  const fmtClock = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+  clockToggle.addEventListener("click", () => {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+      clockToggle.textContent = "START";
+    } else {
+      timerId = setInterval(() => {
+        elapsed++;
+        clockVal.textContent = fmtClock(elapsed);
+      }, 1000);
+      clockToggle.textContent = "PAUSE";
+    }
+  });
+
+  $("clockReset").addEventListener("click", () => {
+    clearInterval(timerId);
+    timerId = null;
+    elapsed = 0;
+    clockVal.textContent = "00:00";
+    clockToggle.textContent = "START";
+  });
+
+  // ─── Firebase Connection State ───────────────────────────────
+  onValue(ref(db, ".info/connected"), (snap) => {
+    const online = snap.val() === true;
+    const statusText = online ? "WATCH LIVE" : "OFFLINE";
+
+    $("connWelcome").classList.toggle("online", online);
+    $("connWelcomeText").textContent = statusText;
+
+    $("connConsole").classList.toggle("online", online);
+    $("connConsoleText").textContent = statusText;
+  });
+
+  // ─── Dispatch Command ────────────────────────────────────────
+  const lastCard = $("lastCard"), lastChip = $("lastChip"), lastValue = $("lastValue"), lastMeta = $("lastMeta");
+
+  async function sendCommand(code, label) {
+    const payload = { code, label, timestamp: Date.now() };
+    if (navigator.vibrate) navigator.vibrate(30);
+    const t0 = performance.now();
+    renderLast(payload, "…");
+    try {
+      await set(latestRef, payload);
+      renderLast(payload, `✓ ${Math.round(performance.now() - t0)}ms`);
+    } catch (e) {
+      console.error(e);
+      renderLast(payload, "✕");
+      toast("Dispatch failed: " + (e.code || e.message));
+    }
+  }
+
+  function renderLast({ code, label, timestamp }, status) {
+    const cfg = COMMANDS[code] || COMMANDS.CUSTOM;
+    lastChip.style.background = cfg.color;
+    lastChip.style.borderColor = cfg.color;
+    lastChip.innerHTML = svg(code, cfg.fg);
+    lastValue.textContent = label;
+    lastCard.style.borderColor = cfg.color;
+
+    const stamp = elapsed > 0
+      ? `${fmtClock(elapsed)}'`
+      : new Date(timestamp).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    lastMeta.innerHTML = `<span class="latency">${status}</span>${stamp}`;
+  }
+
+  // ─── Bilingual Semantic Voice Recognition ────────────────────
+  const normalize = (s) =>
+    s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ς/g, "σ").trim();
+
+  function matchCommand(text) {
+    const n = normalize(text);
+    for (const code of MATCH_PRIORITY) {
+      if (COMMANDS[code].keywords.some((k) => n.includes(normalize(k)))) {
+        return code;
+      }
+    }
+    return null;
+  }
+
+  const voiceStage = $("voiceStage"), micBtn = $("micBtn");
+  const micStatusText = $("micStatusText"), transcriptEl = $("transcript");
+  const voiceLangBtn = $("voiceLangBtn");
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  let recognition = null, listening = false, handled = false;
+  let speechLocale = "el-GR"; // el-GR recognizes Greek + English loanwords; toggle switches to en-US
+
+  if (!SR) {
+    micStatusText.textContent = "Voice unavailable";
+    transcriptEl.classList.add("err");
+    transcriptEl.textContent = "Use Chrome on Android or tap the tactical tiles below.";
+    micBtn.disabled = true;
+    micBtn.style.opacity = 0.4;
+  } else {
+    recognition = new SR();
+    recognition.lang = speechLocale;
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    voiceLangBtn.addEventListener("click", () => {
+      if (listening) recognition.stop();
+      speechLocale = speechLocale === "el-GR" ? "en-US" : "el-GR";
+      recognition.lang = speechLocale;
+      voiceLangBtn.textContent = speechLocale === "el-GR" ? "MIC: EL+EN" : "MIC: EN";
+    });
+
+    recognition.onstart = () => {
+      listening = true;
+      handled = false;
+      voiceStage.classList.add("listening");
+      micStatusText.textContent = "Listening…";
+      transcriptEl.classList.remove("err");
+      transcriptEl.textContent = "";
+    };
+
+    recognition.onresult = (e) => {
+      let interim = "", final = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        (r.isFinal ? (final += r[0].transcript) : (interim += r[0].transcript));
+      }
+      const heard = (final || interim).trim();
+      transcriptEl.textContent = heard ? `“${heard}”` : "";
+
+      const code = matchCommand(heard);
+      if (code && !handled) {
+        handled = true;
+        sendCommand(code, COMMANDS[code].label);
+        recognition.stop();
+        return;
+      }
+      if (final && !handled) {
+        handled = true;
+        const text = final.trim();
+        if (text) sendCommand("CUSTOM", text.slice(0, CUSTOM_MAX).toUpperCase());
+      }
+    };
+
+    recognition.onerror = (e) => {
+      if (e.error === "no-speech" || e.error === "aborted") return;
+      transcriptEl.classList.add("err");
+      transcriptEl.textContent =
+        e.error === "not-allowed" ? "Microphone permission denied (HTTPS required)." : "Voice error: " + e.error;
+    };
+
+    recognition.onend = () => {
+      listening = false;
+      voiceStage.classList.remove("listening");
+      micStatusText.textContent = "Tap to speak";
+    };
+
+    micBtn.addEventListener("click", () => {
+      if (listening) { recognition.stop(); return; }
+      try { recognition.start(); } catch (_) {}
+    });
+  }
+
+  // ─── Toast & Wake Lock ───────────────────────────────────────
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  async function keepAwake() {
+    try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch (_) {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") keepAwake();
+  });
+</script>
+</body>
+</html>

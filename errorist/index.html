@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0B0F19" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>Coach Signal</title>
+<style>
+  :root {
+    --bg: #0B0F19;
+    --surface: #131A2A;
+    --surface-2: #1A2336;
+    --border: #232E45;
+    --text: #F2F5FA;
+    --muted: #8A96AD;
+    --accent: #00E58F;
+    --danger: #FF4D4F;
+    --foul: #D32F2F;
+    --penalty: #F57C00;
+    --sub: #1976D2;
+    --focus: #FBC02D;
+    --end: #2E7D32;
+    --custom: #37474F;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none; -webkit-user-select: none;
+    overscroll-behavior: none;
+  }
+  .app {
+    min-height: 100%;
+    max-width: 520px; margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 18px;
+  }
+
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #00A3FF);
+    display: grid; place-items: center;
+  }
+  .brand-mark svg { width: 20px; height: 20px; }
+  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .conn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+  .conn.online .dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .conn.online { color: var(--text); }
+
+  /* Last command bar */
+  .last {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--border);
+    min-height: 64px;
+    transition: border-color .25s, background .25s;
+  }
+  .last-chip {
+    width: 36px; height: 36px; border-radius: 12px; flex: none;
+    background: var(--surface-2); display: grid; place-items: center;
+  }
+  .last-chip svg { width: 20px; height: 20px; }
+  .last-body { flex: 1; min-width: 0; }
+  .last-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .last-value { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .last-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .last-meta .ok { color: var(--accent); font-weight: 700; display: block; }
+  .last.flash { animation: flash .6s ease-out; }
+  @keyframes flash { from { background: var(--surface-2); } to { background: var(--surface); } }
+
+  /* Mic */
+  .mic-zone {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 8px 0 4px; min-height: 260px;
+  }
+  .mic-wrap { position: relative; width: 190px; height: 190px; display: grid; place-items: center; }
+  .pulse {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid var(--accent); opacity: 0;
+  }
+  .listening .pulse { animation: pulse 1.8s ease-out infinite; }
+  .listening .pulse:nth-child(2) { animation-delay: .6s; }
+  .listening .pulse:nth-child(3) { animation-delay: 1.2s; }
+  @keyframes pulse {
+    0% { transform: scale(.72); opacity: .7; }
+    100% { transform: scale(1.18); opacity: 0; }
+  }
+  .mic {
+    position: relative; z-index: 1;
+    width: 150px; height: 150px; border-radius: 50%; border: none; cursor: pointer;
+    background: radial-gradient(circle at 30% 25%, #2A3550, #161E30);
+    box-shadow: 0 12px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+    display: grid; place-items: center; color: var(--text);
+    transition: transform .12s, background .25s;
+  }
+  .mic:active { transform: scale(.95); }
+  .mic svg { width: 56px; height: 56px; }
+  .listening .mic { background: radial-gradient(circle at 30% 25%, #00E58F, #00A866); color: #04140D; }
+  .mic-status { font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .mic-status .live { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .listening .mic-status { color: var(--accent); }
+  .listening .mic-status .live { background: var(--accent); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .transcript { min-height: 22px; font-size: 16px; color: var(--text); text-align: center; max-width: 100%; padding: 0 10px; opacity: .9; }
+  .transcript.err { color: var(--danger); font-size: 14px; }
+
+  /* Grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cmd {
+    position: relative; overflow: hidden;
+    height: 86px; border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; gap: 12px; padding: 0 16px;
+    font: inherit; font-size: 17px; font-weight: 800; letter-spacing: .02em;
+    transition: transform .1s, background .2s;
+  }
+  .cmd::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c);
+  }
+  .cmd .ico {
+    width: 40px; height: 40px; border-radius: 12px; flex: none;
+    display: grid; place-items: center; background: var(--c); color: var(--fg, #fff);
+  }
+  .cmd .ico svg { width: 22px; height: 22px; }
+  .cmd:active { transform: scale(.97); background: var(--surface-2); }
+  .cmd.sent { animation: sent .5s ease-out; }
+  @keyframes sent { 0% { background: var(--c); } 100% { background: var(--surface); } }
+  .cmd.wide { grid-column: span 2; justify-content: center; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(120px);
+    background: var(--danger); color: #fff; padding: 12px 18px; border-radius: 14px;
+    font-weight: 700; font-size: 14px; transition: transform .3s; z-index: 10; max-width: 90%;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#04140D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      </div>
+      <div>
+        <h1>Coach Signal</h1>
+        <small>Sideline Control</small>
+      </div>
+    </div>
+    <div class="conn" id="conn"><span class="dot"></span><span id="connText">OFFLINE</span></div>
+  </header>
+
+  <div class="last" id="last">
+    <div class="last-chip" id="lastChip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#8A96AD" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+    </div>
+    <div class="last-body">
+      <div class="last-label">????????? ??????</div>
+      <div class="last-value" id="lastValue">?</div>
+    </div>
+    <div class="last-meta" id="lastMeta"></div>
+  </div>
+
+  <section class="mic-zone" id="micZone">
+    <div class="mic-wrap">
+      <span class="pulse"></span><span class="pulse"></span><span class="pulse"></span>
+      <button class="mic" id="micBtn" aria-label="?????????">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/><path d="M8 22h8"/>
+        </svg>
+      </button>
+    </div>
+    <div class="mic-status"><span class="live"></span><span id="micStatusText">???? ??? ??????</span></div>
+    <div class="transcript" id="transcript"></div>
+  </section>
+
+  <section class="grid" id="grid"></section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+  // ?????????????????????????????????????????????????????????????
+  // 1) ???? ??? ?? config ??? Firebase project ???
+  //    (Firebase Console ? Project settings ? Your apps ? Web app)
+  // ?????????????????????????????????????????????????????????????
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "YOUR_PROJECT",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "000000000000",
+    appId: "1:000000000000:web:0000000000000000"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const latestRef = ref(db, "commands/latest");
+
+  // ??? Lexicon ?????????????????????????????????????????????????
+  const ICONS = {
+    FOUL:    '<path d="M6 6l12 12M18 6L6 18"/>',
+    PENALTY: '<path d="M12 4v10"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>',
+    SUB:     '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+    FOCUS:   '<circle cx="12" cy="12" r="3"/><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>',
+    END:     '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+    CUSTOM:  '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 6c1 .9 1.5 2 1.5 3.2S18 11.5 17 12.4M19.5 3.5c1.7 1.5 2.5 3.5 2.5 5.7s-.8 4.2-2.5 5.7"/>'
+  };
+  const COMMANDS = {
+    FOUL:    { label: "?????",   color: "#D32F2F", fg: "#FFFFFF", keywords: ["?????"] },
+    PENALTY: { label: "???????", color: "#F57C00", fg: "#FFFFFF", keywords: ["???????"] },
+    SUB:     { label: "??????",  color: "#1976D2", fg: "#FFFFFF", keywords: ["??????"] },
+    FOCUS:   { label: "???????", color: "#FBC02D", fg: "#111111", keywords: ["???????"] },
+    END:     { label: "?????",   color: "#2E7D32", fg: "#FFFFFF", keywords: ["?????"] },
+    CUSTOM:  { label: "",        color: "#37474F", fg: "#FFFFFF", keywords: [] }
+  };
+  const QUICK = ["FOUL", "PENALTY", "SUB", "FOCUS", "END"];
+  const CUSTOM_MAX = 25;
+
+  const svg = (code, stroke = "currentColor") =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[code]}</svg>`;
+
+  // ??? DOM ?????????????????????????????????????????????????????
+  const $ = (id) => document.getElementById(id);
+  const grid = $("grid"), micZone = $("micZone"), micBtn = $("micBtn");
+  const micStatusText = $("micStatusText"), transcriptEl = $("transcript");
+  const last = $("last"), lastChip = $("lastChip"), lastValue = $("lastValue"), lastMeta = $("lastMeta");
+
+  QUICK.forEach((code, i) => {
+    const c = COMMANDS[code];
+    const b = document.createElement("button");
+    b.className = "cmd" + (i === QUICK.length - 1 ? " wide" : "");
+    b.style.setProperty("--c", c.color);
+    b.style.setProperty("--fg", c.fg);
+    b.innerHTML = `<span class="ico">${svg(code)}</span><span>${c.label}</span>`;
+    b.addEventListener("click", () => {
+      b.classList.remove("sent"); void b.offsetWidth; b.classList.add("sent");
+      sendCommand(code, c.label);
+    });
+    grid.appendChild(b);
+  });
+
+  // ??? Connection indicator ????????????????????????????????????
+  onValue(ref(db, ".info/connected"), (snap) => {
+    const online = snap.val() === true;
+    $("conn").classList.toggle("online", online);
+    $("connText").textContent = online ? "LIVE" : "OFFLINE";
+  });
+
+  // ??? Send ????????????????????????????????????????????????????
+  async function sendCommand(code, label) {
+    const payload = { code, label, timestamp: Date.now() };
+    if (navigator.vibrate) navigator.vibrate(30);
+    const t0 = performance.now();
+    renderLast(payload, "?");
+    try {
+      await set(latestRef, payload);
+      renderLast(payload, `? ${Math.round(performance.now() - t0)}ms`);
+    } catch (e) {
+      console.error(e);
+      renderLast(payload, "?");
+      toast("???????? ?????????: " + (e.code || e.message));
+    }
+  }
+
+  function renderLast({ code, label, timestamp }, status) {
+    const c = COMMANDS[code];
+    lastChip.style.background = c.color;
+    lastChip.innerHTML = svg(code, c.fg);
+    lastValue.textContent = label;
+    last.style.borderColor = c.color;
+    const time = new Date(timestamp).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    lastMeta.innerHTML = `<span class="ok">${status}</span>${time}`;
+    last.classList.remove("flash"); void last.offsetWidth; last.classList.add("flash");
+  }
+
+  // ??? Voice recognition ???????????????????????????????????????
+  // ??????? ??????/????????? & ???? ? ????????? keyword matching
+  const normalize = (s) => s.toLowerCase().normalize("NFD").replace(/[?-?]/g, "").replace(/?/g, "?");
+
+  function matchCommand(text) {
+    const n = normalize(text);
+    for (const code of QUICK) {
+      if (COMMANDS[code].keywords.some((k) => n.includes(normalize(k)))) return code;
+    }
+    return null;
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null, listening = false, handled = false;
+
+  if (!SR) {
+    micStatusText.textContent = "????? ?????????? ?????";
+    transcriptEl.classList.add("err");
+    transcriptEl.textContent = "????????????? Chrome (Android) ? ? ?? ??????? ????????.";
+    micBtn.disabled = true; micBtn.style.opacity = .4;
+  } else {
+    recognition = new SR();
+    recognition.lang = "el-GR";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      listening = true; handled = false;
+      micZone.classList.add("listening");
+      micStatusText.textContent = "??????";
+      transcriptEl.classList.remove("err");
+      transcriptEl.textContent = "";
+    };
+
+    recognition.onresult = (e) => {
+      let interim = "", final = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        (r.isFinal ? (final += r[0].transcript) : (interim += r[0].transcript));
+      }
+      const heard = (final || interim).trim();
+      transcriptEl.textContent = heard ? `«${heard}»` : "";
+
+      // ??????? ????????: ?? ???????? keyword ??? ??? interim, ????????? ??????
+      const code = matchCommand(heard);
+      if (code && !handled) {
+        handled = true;
+        sendCommand(code, COMMANDS[code].label);
+        recognition.stop();
+        return;
+      }
+      if (final && !handled) {
+        handled = true;
+        const text = final.trim();
+        if (text) sendCommand("CUSTOM", text.slice(0, CUSTOM_MAX).toUpperCase());
+      }
+    };
+
+    recognition.onerror = (e) => {
+      if (e.error === "no-speech" || e.error === "aborted") return;
+      transcriptEl.classList.add("err");
+      transcriptEl.textContent =
+        e.error === "not-allowed" ? "??? ?????? ????? ?????????? (?????????? HTTPS)." : "?????? ?????: " + e.error;
+    };
+
+    recognition.onend = () => {
+      listening = false;
+      micZone.classList.remove("listening");
+      micStatusText.textContent = "???? ??? ??????";
+    };
+
+    micBtn.addEventListener("click", () => {
+      if (listening) { recognition.stop(); return; }
+      try { recognition.start(); } catch (_) { /* already started */ }
+    });
+  }
+
+  // ??? Toast ???????????????????????????????????????????????????
+  let toastTimer;
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  // Wake lock: ? ????? ??? ??????? ????? ??????? ??? ????? ??????? ? ????????
+  async function keepAwake() {
+    try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch (_) {}
+  }
+  keepAwake();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepAwake(); });
+</script>
+</body>
+</html>
