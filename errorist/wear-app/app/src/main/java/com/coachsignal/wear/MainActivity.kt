@@ -1,4 +1,4 @@
-package com.coachsignal.wear 
+package com.coachsignal.wear
 
 import android.content.Context
 import android.os.Build
@@ -28,10 +28,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -158,7 +158,6 @@ fun AthleteTelemetryScreen() {
         contentAlignment = Alignment.Center
     ) {
         if (activeCommand != null && cueStyle != null) {
-            // ─── PRO ACTIVE TELEMETRY ALERT ──────────────────────────
             CircularProgressIndicator(
                 progress = countdownProgress.value,
                 modifier = Modifier
@@ -169,7 +168,6 @@ fun AthleteTelemetryScreen() {
                 strokeWidth = 5.dp
             )
 
-            // Εσωτερικός λεπτός δακτύλιος ακρίβειας
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -184,47 +182,65 @@ fun AthleteTelemetryScreen() {
                     .fillMaxSize()
                     .padding(horizontal = 24.dp)
             ) {
-                // Custom Sharp Vector Glyph (Zero childish icons)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    KinetiqLogoMark(
+                        color = cueStyle.contentColor.copy(alpha = 0.78f),
+                        modifier = Modifier.size(width = 16.dp, height = 10.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "KINETIQ",
+                        color = cueStyle.contentColor.copy(alpha = 0.78f),
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontStyle = FontStyle.Italic,
+                        letterSpacing = 1.4.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
                 TelemetryVectorGlyph(
                     code = cueStyle.code,
                     color = cueStyle.contentColor,
-                    modifier = Modifier.size(44.dp)
+                    modifier = Modifier.size(40.dp)
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = activeCommand!!.label.uppercase(),
                     color = cueStyle.contentColor,
-                    fontSize = if (activeCommand!!.label.length > 10) 18.sp else 23.sp,
+                    fontSize = if (activeCommand!!.label.length > 10) 17.sp else 22.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 0.6.sp,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    lineHeight = 23.sp
+                    lineHeight = 22.sp
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(5.dp))
 
                 Text(
                     text = cueStyle.hapticTag,
                     color = cueStyle.contentColor.copy(alpha = 0.72f),
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 9.sp,
+                    fontSize = 8.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.2.sp
+                    letterSpacing = 1.1.sp
                 )
             }
         } else {
-            // ─── PRO STANDBY TELEMETRY DIAL ──────────────────────────
             Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
                 val strokeThin = Stroke(width = 1.dp.toPx())
                 drawCircle(
                     color = Color.White.copy(alpha = 0.09f),
                     style = strokeThin
                 )
-                // 4 Cardinal Telemetry Ticks (12, 3, 6, 9 o'clock)
                 val rOuter = size.minDimension / 2f
                 val rInner = rOuter - 6.dp.toPx()
                 val cx = size.width / 2f
@@ -245,7 +261,6 @@ fun AthleteTelemetryScreen() {
                     .fillMaxSize()
                     .padding(vertical = 22.dp, horizontal = 20.dp)
             ) {
-                // Top Status
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
@@ -267,28 +282,37 @@ fun AthleteTelemetryScreen() {
                     )
                 }
 
-                // Center Readiness
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "COACH SIGNAL",
-                        color = Color(0xFF71717A),
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.6.sp
-                    )
-                    Spacer(modifier = Modifier.height(3.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        KinetiqLogoMark(
+                            color = Color(0xFFFAF8F9),
+                            modifier = Modifier.size(width = 24.dp, height = 15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "KINETIQ",
+                            color = Color(0xFFFAF8F9),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Black,
+                            fontStyle = FontStyle.Italic,
+                            letterSpacing = 1.6.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(5.dp))
                     Text(
                         text = "READY",
-                        color = Color(0xFFFAF8F9),
-                        fontSize = 21.sp,
+                        color = Color(0xFFA1A1AA),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.sp,
+                        letterSpacing = 2.2.sp,
                         textAlign = TextAlign.Center
                     )
                 }
 
-                // Bottom Last Signal
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "LAST CUE",
@@ -313,6 +337,33 @@ fun AthleteTelemetryScreen() {
 }
 
 @Composable
+fun KinetiqLogoMark(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+
+        val slash = Path().apply {
+            moveTo(w * 0.56f, h * 0.18f)
+            lineTo(w * 0.82f, h * 0.18f)
+            lineTo(w * 0.42f, h * 0.76f)
+            lineTo(w * 0.16f, h * 0.76f)
+            close()
+        }
+
+        val leg = Path().apply {
+            moveTo(w * 0.65f, h * 0.48f)
+            lineTo(w * 0.77f, h * 0.48f)
+            lineTo(w * 0.96f, h * 0.84f)
+            lineTo(w * 0.41f, h * 0.84f)
+            close()
+        }
+
+        drawPath(slash, color = color)
+        drawPath(leg, color = color)
+    }
+}
+
+@Composable
 fun TelemetryVectorGlyph(code: String, color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -325,7 +376,6 @@ fun TelemetryVectorGlyph(code: String, color: Color, modifier: Modifier = Modifi
 
         when (code.uppercase()) {
             "TEMPO" -> {
-                // Triple Forward Acceleration Chevrons (>>>)
                 val offsets = listOf(0.14f, 0.38f, 0.62f)
                 offsets.forEach { startX ->
                     val path = Path().apply {
@@ -337,7 +387,6 @@ fun TelemetryVectorGlyph(code: String, color: Color, modifier: Modifier = Modifi
                 }
             }
             "DEFENSE" -> {
-                // Downward Drop Chevron + Solid Defensive Wall Line
                 val chevron = Path().apply {
                     moveTo(w * 0.22f, h * 0.20f)
                     lineTo(w * 0.50f, h * 0.52f)
@@ -353,12 +402,10 @@ fun TelemetryVectorGlyph(code: String, color: Color, modifier: Modifier = Modifi
                 )
             }
             "FOUL" -> {
-                // Precision Razor X
                 drawLine(color, Offset(w * 0.22f, h * 0.22f), Offset(w * 0.78f, h * 0.78f), 3.6.dp.toPx(), StrokeCap.Square)
                 drawLine(color, Offset(w * 0.78f, h * 0.22f), Offset(w * 0.22f, h * 0.78f), 3.6.dp.toPx(), StrokeCap.Square)
             }
             "PENALTY", "TIMEOUT" -> {
-                // High-Alert Vertical Exclamation Bar + Square Dot
                 drawLine(color, Offset(w * 0.50f, h * 0.16f), Offset(w * 0.50f, h * 0.62f), 4.2.dp.toPx(), StrokeCap.Square)
                 drawRect(
                     color = color,
@@ -367,7 +414,6 @@ fun TelemetryVectorGlyph(code: String, color: Color, modifier: Modifier = Modifi
                 )
             }
             "SUB" -> {
-                // Opposing Tactical Substitution Arrows
                 val topArrow = Path().apply {
                     moveTo(w * 0.18f, h * 0.34f)
                     lineTo(w * 0.80f, h * 0.34f)
@@ -382,7 +428,6 @@ fun TelemetryVectorGlyph(code: String, color: Color, modifier: Modifier = Modifi
                 drawPath(bottomArrow, color = color, style = stroke)
             }
             "FOCUS" -> {
-                // Tactical Target Crosshair Reticle
                 drawRect(
                     color = color,
                     topLeft = Offset(w * 0.42f, h * 0.42f),
@@ -390,7 +435,6 @@ fun TelemetryVectorGlyph(code: String, color: Color, modifier: Modifier = Modifi
                 )
                 val b = 0.18f
                 val l = 0.20f
-                // Top-left, Top-right, Bottom-left, Bottom-right brackets
                 drawLine(color, Offset(w * b, h * b), Offset(w * (b + l), h * b), 2.8.dp.toPx())
                 drawLine(color, Offset(w * b, h * b), Offset(w * b, h * (b + l)), 2.8.dp.toPx())
 
@@ -404,12 +448,10 @@ fun TelemetryVectorGlyph(code: String, color: Color, modifier: Modifier = Modifi
                 drawLine(color, Offset(w * (1 - b), h * (1 - b)), Offset(w * (1 - b), h * (1 - b - l)), 2.8.dp.toPx())
             }
             "END" -> {
-                // Double Final Whistle / End Bars
                 drawLine(color, Offset(w * 0.36f, h * 0.20f), Offset(w * 0.36f, h * 0.80f), 4.dp.toPx())
                 drawLine(color, Offset(w * 0.64f, h * 0.20f), Offset(w * 0.64f, h * 0.80f), 4.dp.toPx())
             }
             else -> {
-                // Telemetry Pulse Waveform for Custom Voice Cues
                 val wave = Path().apply {
                     moveTo(w * 0.12f, h * 0.50f)
                     lineTo(w * 0.30f, h * 0.50f)
